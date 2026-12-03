@@ -70,7 +70,7 @@ if($URI[1] == 'conta'){ // Operações com contas
             }
 
             // Verifica se você tem saldo suficiente para realizar a transferência
-            if(isset($MS['contas'][$P['conta']]['ct_saldo']) AND $MS['contas'][$P['conta']]['ct_saldo'] < $valor){
+            if(!isset($MS['contas'][$P['conta']]['ct_saldo']) OR $MS['contas'][$P['conta']]['ct_saldo'] < $valor){
                 $countErro++;
                 Alert('Saldo insuficiente para realizar a transferência!');
                 shdr("conta/$suaConta/transferir", 4);
@@ -133,9 +133,9 @@ if($URI[1] == 'conta'){ // Operações com contas
             // Chave['conta'] -> conta de quem recebe o valor
 
             
-            ppre($P);
-            ppre($Chave);
-            exit;
+            // ppre($P);
+            // ppre($Chave);
+            // exit;
 
             // Pagamento com saldo em conta
             if($Forma == 0){
