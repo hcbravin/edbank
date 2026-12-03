@@ -146,12 +146,38 @@ $(function () {
             '#': { pattern: /\d/, recursive: true }
         }
     });
-    $('#contaTransferirValor').on('input', function () {
-        const valor = $(this).val().replace('.', '').replace(',', '.');
-        const saldo = $(this).attr('data-eb-saldo');
-        if (valor <= 0 || isNaN(valor) || valor == null || valor == undefined || valor > saldo) {
-            $(this).val('0,00');
-        }
+
+    /* Transferência entre contas */
+    $('#ContaTransferenciaConta').ready(function(){
+        const infomainSaldoFinal = $('#contaTransferirSaldoFinal');
+        const infomainSemSaldo = $('#contaTransferirSemSaldo');
+
+        $('#contaTransferirValor').keyup(function(){
+            const saldo = parseFloat($('#ContaTransferenciaConta').data('eb-saldo'));
+            const valor = parseFloat($(this).val().replace('.','').replace(',','.'));
+
+            if(valor < 0){
+                $(this).val('');
+                return;
+            }
+
+            if(valor > saldo){
+                infomainSaldoFinal.hide();
+                infomainSemSaldo.find('strong').text('R$ ' + saldo.toFixed(2).replace('.',','));
+                infomainSemSaldo.fadeIn(500).pulsar(1,700);
+                $(this).select();
+                
+            } else {
+                let saldoFinal = saldo - valor;
+                infomainSemSaldo.hide();
+                infomainSaldoFinal.find('strong').text('R$ ' + (isNaN(saldoFinal) ? saldo : saldoFinal).toFixed(2).replace('.',','));
+                infomainSaldoFinal.fadeIn(500);
+            }
+
+        });
+        
+        
+
     });
 
     /* Pix */

@@ -1,4 +1,4 @@
-<form action="/exe/conta/transferencia" method="post">
+<form action="/exe/conta/transferencia" id="ContaTransferenciaConta" method="post" data-eb-saldo="<?= $MS['contas'][$URI[1]]['ct_saldo']; ?>">
     <div class="row mb-4">
         <div class="col-md-8 mx-auto">
             
@@ -13,6 +13,18 @@
                 <div class="col-12 mb-2">
                     <div class="infomain bd-1 bd-primary shadow-sm">
                         <span class="me-1">Destinatário:</span> <i class="bi bi-person"></i> <strong id="contaTransferirDestinatario"></strong>
+                    </div>
+                </div>
+
+                <div class="col-12 mb-2" id="contaTransferirSaldoFinal">
+                    <div class="infomain alert alert-warning bd-1 bd-warning mb-2 shadow-md">
+                        Seu saldo final após a transação será de <strong>R$ <?= number_format($fConta['ct_saldo'],2,',',''); ?></strong>.
+                    </div>
+                </div>
+
+                <div class="col-12 mb-2 collapse" id="contaTransferirSemSaldo">
+                    <div class="infomain alert alert-danger bd-1 bd-danger mb-2 shadow-md">
+                        Seu saldo é insuficiente para realizar a transação. Informe um valor menor ou igual a <strong>R$ 99,00</strong>.
                     </div>
                 </div>
 
