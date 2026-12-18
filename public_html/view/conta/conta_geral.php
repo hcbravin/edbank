@@ -61,6 +61,13 @@
                 </a>
             </div>
             <div class="col-4 col-md-3  col-lg-2 mb-2">
+                <a href="/conta/<?= $URI[1]; ?>/emprestimos" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-calculator fs-4"></i>
+                    <br>
+                    <small>Empréstimos</small>
+                </a>
+            </div>
+            <div class="col-4 col-md-3  col-lg-2 mb-2">
                 <a href="/conta/<?= $URI[1]; ?>/shopping" class="btn btn-outline-primary w-100">
                     <i class="bi bi-shop fs-4"></i>
                     <br>

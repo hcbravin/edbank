@@ -312,18 +312,6 @@ function TokenGetVerificar(){ // Verifica se o token foi passado na URL
     }
     return false;
 }
-//function TokenGetVerificar(){ // Verifica se o token foi passado na URL
-//	global $URI;
-//	$Marcador = 'TKV::';
-//	foreach ($URI as $KeyU => $ViewU) {
-//		if (str_starts_with($ViewU, $Marcador)) {
-//			$GLOBALS['_POST']['form_token'] = substr($ViewU, strlen($Marcador)); // adiciona o token ao $_POST
-//			return true;
-//			break;
-//		}
-//	}
-//	return false;
-//}
 function crc16($payload) { // Calcula o CRC16
     $polynomial = 0x1021;
     $result = 0xFFFF;
@@ -518,16 +506,23 @@ function ValidarCPF($cpf){
 function GoogleTranslateAPI($texto) {
     // Preparar a URL com o texto codificado
     $url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=" . urlencode($texto);
-    
-    // Fazer a requisição
-    $resposta = file_get_contents($url);
-    
-    if ($resposta === false) {
-        return false;
-    }
+	
+	$ch = curl_init($url);
+	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+	curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36');
+	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+
+	$response = curl_exec($ch);
+
+	if (curl_errno($ch)) {
+		error_log('Erro no cURL: ' . curl_error($ch));
+		return false;
+
+	}
+	curl_close($ch);
     
     // Decodificar o JSON
-    $dados = json_decode($resposta, true);
+    $dados = json_decode($response, true);
     
     // Extrair a tradução
     if (isset($dados[0][0][0])) {

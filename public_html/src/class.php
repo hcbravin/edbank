@@ -227,6 +227,29 @@ class Taxas
 		return $Minimo['valor'];
 	}
 
+	// Retorna o valor da taxa do mês
+	public function getTaxaMes($Data = null)
+	{
+		$this->Update('juros');
+		$Dados = json_decode(file_get_contents(PublicHTML . '/files/taxa_juros.json'), true);
+		$Data = (is_null($Data)) ? date('Y-m') : date('Y-m', strtotime($Data));
+
+		// Se nao for um array valido
+		if (!is_array($Dados) or !count($Dados)) {
+			return 0;
+		}
+
+		// Altera a forma de leitura do array
+		foreach ($Dados as $item) {
+			list($dia, $mes, $ano) = explode('/', $item['data']);
+			if($Data == "{$ano}-{$mes}") {
+				return ($item['valor'] * 100);
+			}
+		}
+
+		return false;
+	}
+
 	// Retorna a média mensal do cdi
 	public function getCDIMes($Data = null)
 	{
@@ -2847,6 +2870,65 @@ class Conta
 		$Base = $db->prepare("UPDATE contas_shop SET cts_item = ? WHERE cts_conta = ? AND cts_id = ? LIMIT 1");
 		$Base->bind_param("sii", $getItem['cts_item'], $this->contaID, $Item);
 		return $Base->execute();
+	}
+
+	// Emprestimos
+	public function setEmprestimo(array $Dados) : bool {
+		global $db;
+
+		// Validacao
+		if(!isset($Dados['valor']) or !is_numeric($Dados['valor']) or $Dados['valor'] < 1000) return false; // Valor do emprestimo
+		if(!isset($Dados['taxa']) or !is_numeric($Dados['taxa']) or $Dados['taxa'] <= 0 or $Dados['taxa'] > 100) return false; // Taxa do emprestimo
+		if(!isset($Dados['parcelas']) or !is_numeric($Dados['parcelas']) or $Dados['parcelas'] < 1) return false; // Parcelas do emprestimo
+		if(!isset($Dados['tarifa']) or !is_numeric($Dados['tarifa'])) return false; // Tarifa do emprestimo
+
+		// Calcula o valor da tarifa
+		$Dados['tarifa_valor'] = number_format($Dados['valor'] * 0.005, 2, '.', '');
+		// Calcula o valor total do emprestimo anexando (ou não) o valor da tarifa no emprestimo
+		$Dados['total'] = number_format($Dados['valor'] + ($Dados['tarifa'] == 1 ? $Dados['tarifa_valor'] : 0), 2, '.', '');
+		// Calcula o juros
+		$Dados['juros'] = number_format($Dados['total'] * ($Dados['taxa'] / 100), 2, '.', '');
+		// Calcula o valor total do emprestimo com juros
+		$Dados['total_juros'] = number_format($Dados['total'] + $Dados['juros'], 2, '.', '');
+		// Calculo do valor da parcela
+		$Dados['prestacao'] = number_format($Dados['total_juros'] / $Dados['parcelas'], 2, '.', '');
+
+		// Cria o emprestimo no banco de dados
+		$Base = $db->prepare("INSERT INTO emprestimos (emp_conta, emp_valor, emp_taxa, emp_parcelas, emp_prestacao) VALUES (?, ?, ?, ?, ?)");
+		$Base->bind_param("iddid", $this->contaID, $Dados['valor'], $Dados['taxa'], $Dados['parcelas'], $Dados['prestacao']);
+		if($Base->execute()){
+
+			// Se a tarifa não foi associada ao, debita em conta
+			if($Dados['tarifa'] == 0) {
+				$this->setExtrato('Tarifa do empréstimo', (-1) * $Dados['tarifa_valor']);
+			}
+
+			// Credita o valor do emprestimo na conta
+			return $this->setExtrato('Empréstimo aprovado', $Dados['valor']);
+
+		}
+
+		return false;
+	}
+
+	public function getEmprestimo() : array {
+		global $db;
+
+		try {
+			$Base = $db -> prepare("SELECT * FROM emprestimos WHERE emp_conta = ? ORDER BY emp_dref DESC");
+			$Base -> bind_param("i",$this -> contaID);
+			$Base -> execute();
+			$Emprestimos = ReKey($Base -> get_result() -> fetch_all(MYSQLI_ASSOC), 'emp_id');
+			foreach($Emprestimos as &$ViewE){
+				$ViewE['emp_pct'] = number_format($ViewE['emp_parcela']/$ViewE['emp_parcelas'] * 100, 2, '.', '');
+			}
+
+			return $Emprestimos;
+		
+		} catch (Throwable $e) {
+			error_log("Erro ao buscar emprestimos da conta: " . $e->getMessage() . " em " . $e->getFile() . " na linha " . $e->getLine());
+			return [];
+		}
 	}
 
 	// Outras funcoes

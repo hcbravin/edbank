@@ -1069,6 +1069,53 @@ $(function () {
 
     };
 
+    // Empréstimos
+    if($('#EmprestimoSimularValor').length){
+        function EmprestimoSimular(){
+            const valor = parseFloat($('#EmprestimoSimularValor').val());
+            const prazo = parseInt($('#EmprestimoSimularPrazo').val());
+            const taxa = parseFloat($('#EmprestimoTaxaMensal').data('eb-taxamensal'));
+            const tarifa = $('#tarifaCadastro').is(':checked') ? valor * 0.005 : 0; // 0,5% do valor do contrato
+
+            const juros = (valor + tarifa) * (taxa / 100) * prazo;
+            const total = valor + juros;
+
+            // Exibir valor da parcela (total / prazo)
+            const valorParcela = total / prazo;
+            $('#EmprestimoResultadoValorParcela').text('R$ ' + valorParcela.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+            $('#EmprestimoResultadoNumeroParcelas').text(prazo + ' parcelas');
+            $('#EmprestimoResultadoTotalPagar').text('R$ ' + total.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+            $('#EmprestimoResultadoJuros').text('Juros: R$ ' + juros.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+        }
+
+        $('#EmprestimoSimularBarra').change(function(){
+            var valor = $(this).val();
+            $('#EmprestimoSimularValor').val(valor);
+            EmprestimoSimular();
+        });
+
+        $('#EmprestimoSimularValor').change(function(){
+            var valor = $(this).val();
+            const max = $('#EmprestimoSimularBarra').attr('max');
+            if(valor < 1000) {
+                valor = 1000;
+                $(this).val(valor);
+            }
+            if(valor > max) {
+                valor = max;
+                $(this).val(valor);
+            }
+            $('#EmprestimoSimularBarra').val(valor);
+            EmprestimoSimular();
+        });
+
+        $('#EmprestimoSimularPrazo').change(function(){ EmprestimoSimular(); }).trigger('change');
+
+        $('#EmprestimoCheckSimulacao').change(function(){
+            $('#EmprestimoBtnContratar').prop('disabled', ($(this).is(':checked') ? false : true));
+        });
+    }
+
 });
 
 function goTop() { $('html, body').animate({ scrollTop: 0 }, 'fast'); } // Scroll to top of page

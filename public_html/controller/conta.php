@@ -154,8 +154,9 @@
     }
 
     if($URI[2] == 'emprestimos'){
-
+        $Taxa = ((new Taxas() -> getTaxaMes()) * 3)/12; // Taxa de juros do empréstimo (3x a taxa do mês)
         $EmpMax = number_format(($fConta['pf_salario'] * 10 + $fConta['ct_saldo'] * 0.1),0,'','');
+        $EmpMax = floor($EmpMax / 500) * 500; // Arredonda para baixo para o múltiplo de 500 mais próximo
         require_once Views . '/conta/conta_emprestimos.php';
     }
 

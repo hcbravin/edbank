@@ -435,7 +435,7 @@ if($URI[1] == 'conta'){ // Operações com contas
         // Se a forma de pagamento for saldo em conta
         if($P['compraModalMetodo'] == 0){
             
-            $Valor = $Produto['price_real_discount'] * $P['compraModalQuantidade'];
+            $Valor = round($Produto['price_real_discount'] * $P['compraModalQuantidade'], 2);
 
             if($MS['contas'][$P['conta']]['ct_saldo'] < $Valor){
                 $countErro++;
@@ -446,7 +446,7 @@ if($URI[1] == 'conta'){ // Operações com contas
             // Desconta o valor da conta e registra no extrato
             $Conta -> setExtrato(
                 'Shop: ' . $Produto['title'],
-                $Valor * (-1)
+                -$Valor
             );
         }
 
@@ -501,6 +501,48 @@ if($URI[1] == 'conta'){ // Operações com contas
             goto Status;
 
 
+    goto Status;}
+
+    if($URI[2]=='emprestimo'){
+
+        // Verifica se a conta apresentada se de fato é do usuário com base na sessão criada
+        if(!isset($MS['contas'][$P['conta']])){
+            $countErro++;
+            Alert('A conta que você apresentou não é válida!');
+            shdr('conta/' . $P['conta'] . '/emprestimos');
+            goto Status;
+        }
+
+        $Conta = new Conta();
+        $Conta -> contaID = $P['conta'];
+
+        $valorContrato = numHTML($P['emprestimoValor']); // Valor do contrato
+        // Verifica se o valor do contrato é um valor válido
+        if($valorContrato < 1000){
+            $countErro++;
+            Alert('O valor do contrato que você apresentou é inválido!');
+            shdr('conta/' . $P['conta'] . '/emprestimos');
+            goto Status;
+        }
+
+        // Tenta criar o emprestimo
+        $Novo = $Conta -> setEmprestimo(
+            [
+                'valor' => $valorContrato,
+                'parcelas' => $P['emprestimoPrazo'],
+                'taxa' => new Taxas() -> getTaxaMes(),
+                'tarifa' => (isset($P['tarifaCadastro']) AND $P['tarifaCadastro'] == 1) ? 1 : 0,
+            ]
+        );
+
+        // Verifica se o emprestimo foi efetivado.
+        if(!$Novo){
+            alert('Houve um erro ao processar seu pedido. Tente novamente ou procure um gerente.');
+            $countErro++;
+        }
+
+        shdr("conta/{$P['conta']}/emprestimos");
+    
     goto Status;}
 
 goto Status;}

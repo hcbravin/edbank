@@ -41,10 +41,10 @@
         <!-- Valor -->
          <p>
             <div>
-                <span class="ft-10">R$</span> <span class="ft-24 fw-bold"><?= number_format($Produto['price'] * $Shop->Dolar, 2, ',', '.'); ?></span> 
+                <span class="ft-10">R$</span> <span class="ft-24 fw-bold"><?= number_format($Produto['price_real'], 2, ',', '.'); ?></span> 
             </div>
             <div class="<?= $Produto['discountPercentage'] == 0 ? 'd-none' : ''; ?>">
-                <span class="ft-10">R$</span> <span class="ft-24 fw-bold"><?= number_format($Produto['price'] * $Shop->Dolar * (1 - $Produto['discountPercentage']/100), 2, ',', '.'); ?></span> <span class="ms-2 badge text-bg-success align-self-center">Á Vista</span>
+                <span class="ft-10">R$</span> <span class="ft-24 fw-bold"><?= number_format($Produto['price_real_discount'], 2, ',', '.'); ?></span> <span class="ms-2 badge text-bg-success align-self-center">Á Vista</span>
             </div>
          </p>
 
